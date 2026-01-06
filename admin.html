@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FEEL FOOD - Admin Dashboard</title>
+    <style>
+      :root {
+        --primary: #e67e22;
+        --bg: #f0f2f5;
+        --white: #ffffff;
+        --text: #2d3436;
+        --danger: #ff7675;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      body {
+        font-family: "Inter", "Segoe UI", sans-serif;
+        background: var(--bg);
+        margin: 0;
+        color: var(--text);
+      }
+
+      .login-wrapper {
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .login-card {
+        background: var(--white);
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        width: 100%;
+        max-width: 380px;
+        text-align: center;
+      }
+      .login-card h2 {
+        margin-bottom: 30px;
+        font-weight: 800;
+        color: var(--primary);
+      }
+      .input-group {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #636e72;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        border: 2px solid #edf2f7;
+        font-size: 16px;
+        transition: 0.3s;
+        box-sizing: border-box;
+      }
+      input:focus {
+        border-color: var(--primary);
+        outline: none;
+        background: #fffcf9;
+      }
+
+      #loginError {
+        color: var(--danger);
+        background: #fff5f5;
+        padding: 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        margin-bottom: 20px;
+        display: none;
+        border: 1px solid #ff767555;
+      }
+
+      .admin-header {
+        background: var(--white);
+        padding: 15px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      }
+      .nav-tabs {
+        display: flex;
+        background: #edf2f7;
+        padding: 5px;
+        border-radius: 14px;
+        gap: 5px;
+      }
+      .tab-link {
+        padding: 10px 25px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+        color: #636e72;
+        background: none;
+      }
+      .tab-link.active {
+        background: var(--white);
+        color: var(--primary);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .content-area {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+      .stat-card {
+        background: var(--white);
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+      }
+
+      .data-card {
+        background: var(--white);
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-bottom: 30px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        text-align: left;
+        padding: 15px;
+        color: #636e72;
+        font-size: 14px;
+        border-bottom: 2px solid #f1f2f6;
+      }
+      td {
+        padding: 20px 15px;
+        border-bottom: 1px solid #f1f2f6;
+        font-size: 15px;
+      }
+
+      .food-card {
+        background: #f8f9fa;
+        border: 1px solid #edf2f7;
+        padding: 15px;
+        border-radius: 15px;
+        position: relative;
+        text-align: center;
+      }
+      .food-img {
+        width: 100%;
+        height: 120px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 10px;
+      }
+      .del-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #ff7675;
+        color: white;
+        border: none;
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 12px;
+        z-index: 10;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .modal-card {
+        background: white;
+        padding: 30px;
+        border-radius: 24px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: var(--shadow);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      #imagePreview {
+        width: 100%;
+        height: 150px;
+        background: #f0f2f5;
+        border-radius: 12px;
+        margin-top: 10px;
+        display: none;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loginSection" class="login-wrapper">
+      <div class="login-card">
+        <h2>Admin Kirish</h2>
+        <div id="loginError">Login yoki parol noto'g'ri!</div>
+        <div class="input-group">
+          <label>Login</label>
+          <input
+            type="text"
+            id="uLogin"
+            placeholder="Admin nomi"
+            oninput="hideError()"
+          />
+        </div>
+        <div class="input-group">
+          <label>Parol</label>
+          <input
+            type="password"
+            id="uPass"
+            placeholder="••••••••"
+            oninput="hideError()"
+          />
+        </div>
+        <button
+          onclick="checkAuth()"
+          style="
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+          "
+        >
+          Kirish
+        </button>
+      </div>
+    </div>
+
+    <div id="adminPanel" style="display: none">
+      <header class="admin-header">
+        <h2 style="color: var(--primary); margin: 0">
+          FEEL FOOD
+          <span style="font-weight: 300; color: #b2bec3; font-size: 16px"
+            >| Dashboard</span
+          >
+        </h2>
+        <div class="nav-tabs">
+          <button class="tab-link active" onclick="switchTab('orders')">
+            Buyurtmalar
+          </button>
+          <button class="tab-link" onclick="switchTab('menu')">Menyu</button>
+        </div>
+        <button
+          onclick="logout()"
+          style="
+            background: none;
+            border: 1px solid #dfe6e9;
+            padding: 8px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+          "
+        >
+          Chiqish
+        </button>
+      </header>
+
+      <div class="content-area">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #fff4e6; color: #e67e22">
+              💰
+            </div>
+            <div>
+              <small style="color: #636e72">Umumiy tushum</small>
+              <div id="totalRevenue" style="font-size: 20px; font-weight: 800">
+                0 so'm
+              </div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon" style="background: #e3f9e5; color: #1f9d55">
+              📦
+            </div>
+            <div>
+              <small style="color: #636e72">Buyurtmalar soni</small>
+              <div id="orderCount" style="font-size: 20px; font-weight: 800">
+                0 ta
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ordersView" class="data-card">
+          <h3>So'nggi buyurtmalar</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Vaqt</th>
+                <th>Taomlar</th>
+                <th>Summa</th>
+                <th>Holat</th>
+              </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="menuView" style="display: none" class="data-card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 20px;
+            "
+          >
+            <h3>Taomlar ro'yxati</h3>
+            <button
+              onclick="openModal()"
+              style="
+                background: var(--primary);
+                color: white;
+                border: none;
+                padding: 12px 25px;
+                border-radius: 12px;
+                font-weight: bold;
+                cursor: pointer;
+              "
+            >
+              + Yangi taom
+            </button>
+          </div>
+          <div
+            id="menuGrid"
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+              gap: 15px;
+            "
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="foodModal" class="modal-overlay">
+      <div class="modal-card">
+        <h3 style="margin-top: 0; color: var(--primary)">
+          Yangi taom qo'shish
+        </h3>
+        <div class="input-group">
+          <label>Taom nomi</label>
+          <input
+            type="text"
+            id="mFoodName"
+            placeholder="Masalan: Go'shtli Lavash"
+          />
+        </div>
+        <div class="input-group">
+          <label>Narxi (so'm)</label>
+          <input type="number" id="mFoodPrice" placeholder="35000" />
+        </div>
+        <div class="input-group">
+          <label>Kategoriya</label>
+          <select id="mFoodCategory">
+            <option value="Lavash">Lavash</option>
+            <option value="Burger">Burger</option>
+            <option value="Ichimliklar">Ichimliklar</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Rasm yuklash</label>
+          <input
+            type="file"
+            id="mFoodFile"
+            accept="image/*"
+            onchange="previewImage(this)"
+          />
+          <img id="imagePreview" alt="Oldindan ko'rish" />
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 20px">
+          <button
+            onclick="saveNewFood()"
+            style="
+              background: var(--primary);
+              color: white;
+              border: none;
+              padding: 12px;
+              border-radius: 12px;
+              flex: 1;
+              cursor: pointer;
+              font-weight: bold;
+            "
+          >
+            Saqlash
+          </button>
+          <button
+            onclick="closeModal()"
+            style="
+              background: #edf2f7;
+              color: var(--text);
+              border: none;
+              padding: 12px;
+              border-radius: 12px;
+              flex: 1;
+              cursor: pointer;
+            "
+          >
+            Bekor qilish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const authData = [{ user: "admin1", pass: "admin1" }];
+      let currentBase64 = "";
+
+      function checkAuth() {
+        const u = document.getElementById("uLogin").value;
+        const p = document.getElementById("uPass").value;
+        const errorDiv = document.getElementById("loginError");
+        if (authData.some((a) => a.user === u && a.pass === p)) {
+          sessionStorage.setItem("isAuth", "true");
+          renderDashboard();
+        } else {
+          errorDiv.style.display = "block";
+        }
+      }
+
+      function hideError() {
+        document.getElementById("loginError").style.display = "none";
+      }
+
+      function switchTab(tab) {
+        document.getElementById("ordersView").style.display =
+          tab === "orders" ? "block" : "none";
+        document.getElementById("menuView").style.display =
+          tab === "menu" ? "block" : "none";
+        document
+          .querySelectorAll(".tab-link")
+          .forEach((btn) =>
+            btn.classList.toggle(
+              "active",
+              btn.innerText.toLowerCase().includes(tab.slice(0, 3))
+            )
+          );
+        if (tab === "menu") displayMenu();
+      }
+
+      function renderDashboard() {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+
+        const orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const total = orders.reduce((sum, o) => sum + o.total, 0);
+        document.getElementById("totalRevenue").innerText =
+          total.toLocaleString() + " so'm";
+        document.getElementById("orderCount").innerText = orders.length + " ta";
+
+        const tbody = document.getElementById("orderTableBody");
+        tbody.innerHTML = orders
+          .slice()
+          .reverse()
+          .map(
+            (o) => `
+            <tr>
+                <td><b>${o.orderId}</b></td>
+                <td>${o.time || "Nomaʼlum"}</td>
+                <td>${o.items.map((i) => i.name).join(", ")}</td>
+                <td>${o.total.toLocaleString()} so'm</td>
+                <td><span style="background:#e3f9e5; color:#1f9d55; padding:5px 10px; border-radius:8px; font-size:12px;">Yetkazildi</span></td>
+            </tr>
+        `
+          )
+          .join("");
+        displayMenu();
+      }
+
+      function displayMenu() {
+        const menu = JSON.parse(localStorage.getItem("menu")) || [];
+        const grid = document.getElementById("menuGrid");
+        grid.innerHTML = menu
+          .map(
+            (item) => `
+            <div class="food-card">
+                <button class="del-btn" onclick="deleteFood(${
+                  item.id
+                })">✕</button>
+                <img src="${
+                  item.image || "https://via.placeholder.com/150"
+                }" class="food-img">
+                <div style="font-weight: bold;">${item.name}</div>
+                <div style="color: var(--primary); font-size: 14px;">${item.price.toLocaleString()} so'm</div>
+                <div style="font-size: 11px; color: #aaa;">${
+                  item.category
+                }</div>
+            </div>
+        `
+          )
+          .join("");
+      }
+
+      function previewImage(input) {
+        const file = input.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            const img = document.getElementById("imagePreview");
+            img.src = e.target.result;
+            img.style.display = "block";
+            currentBase64 = e.target.result; // Rasmni matn ko'rinishida saqlash
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      function openModal() {
+        document.getElementById("foodModal").style.display = "flex";
+      }
+      function closeModal() {
+        document.getElementById("foodModal").style.display = "none";
+        document.getElementById("imagePreview").style.display = "none";
+        currentBase64 = "";
+      }
+
+      function saveNewFood() {
+        const name = document.getElementById("mFoodName").value;
+        const price = document.getElementById("mFoodPrice").value;
+        const category = document.getElementById("mFoodCategory").value;
+
+        if (!name || !price || !currentBase64) {
+          alert("Barcha maydonlarni to'ldiring va rasm yuklang!");
+          return;
+        }
+
+        const menu = JSON.parse(localStorage.getItem("menu")) || [];
+        menu.push({
+          id: Date.now(),
+          name: name,
+          price: parseInt(price),
+          category: category,
+          image: currentBase64,
+        });
+
+        localStorage.setItem("menu", JSON.stringify(menu));
+        document.getElementById("mFoodName").value = "";
+        document.getElementById("mFoodPrice").value = "";
+        document.getElementById("mFoodFile").value = "";
+        closeModal();
+        displayMenu();
+      }
+
+      function deleteFood(id) {
+        if (confirm("O'chirilsinmi?")) {
+          let menu = JSON.parse(localStorage.getItem("menu")) || [];
+          menu = menu.filter((item) => item.id !== id);
+          localStorage.setItem("menu", JSON.stringify(menu));
+          displayMenu();
+        }
+      }
+
+      function logout() {
+        sessionStorage.clear();
+        location.reload();
+      }
+      window.onload = () => {
+        if (sessionStorage.getItem("isAuth")) renderDashboard();
+      };
+    </script>
+  </body>
+</html>

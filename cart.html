@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Savatcha - FEEL FOOD</title>
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f8f9fa;
+        margin: 0;
+        padding-bottom: 100px;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      header {
+        background: #e67e22;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      /* SAVATCHA QISMI */
+      #cartItems {
+        padding: 15px;
+        padding-bottom: 100px;
+      }
+      .cart-item {
+        background: white;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        position: relative;
+      }
+      .cart-img {
+        width: 65px;
+        height: 65px;
+        border-radius: 12px;
+        object-fit: cover;
+        margin-right: 12px;
+        background: #f0f0f0;
+      }
+      .item-details {
+        flex: 1;
+      }
+      .item-details b {
+        font-size: 15px;
+        display: block;
+      }
+      .item-details p {
+        margin: 3px 0 0;
+        color: #e67e22;
+        font-weight: bold;
+      }
+      .remove-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #ffecec;
+        color: #ff7675;
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        font-size: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cart-qty-control {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f0f0f0;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .qty-btn {
+        background: white;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .qty-num {
+        font-weight: bold;
+        min-width: 20px;
+        text-align: center;
+      }
+
+      .total-section {
+        position: fixed;
+        bottom: 80px;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 15px 20px;
+        border-top: 1px solid #eee;
+        z-index: 5;
+      }
+      #totalPrice {
+        font-weight: bold;
+        font-size: 18px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .order-btn {
+        background: #e67e22;
+        color: white;
+        border: none;
+        width: 100%;
+        padding: 15px;
+        border-radius: 14px;
+        font-weight: bold;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      /* MODAL STYLES */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 2000;
+      }
+
+      .checkout-card {
+        background: white;
+        width: 100%;
+        max-width: 500px;
+        border-radius: 25px 25px 0 0;
+        padding: 25px;
+        animation: slideUp 0.3s ease-out;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      .modal-title {
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .close-modal {
+        background: #f1f2f6;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .method-selection {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+      .method-card {
+        flex: 1;
+        padding: 15px;
+        border: 2px solid #eee;
+        border-radius: 15px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .method-card.active {
+        border-color: #e67e22;
+        background: #fff6ed;
+        color: #e67e22;
+      }
+      .method-icon {
+        font-size: 30px;
+        margin-bottom: 5px;
+        display: block;
+      }
+      .method-title {
+        font-weight: bold;
+        font-size: 13px;
+      }
+
+      .checkout-form {
+        display: none;
+      }
+
+      /* MAP STYLING */
+      #map {
+        width: 100%;
+        height: 250px;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        z-index: 1;
+        border: 2px solid #eee;
+        display: none;
+      }
+
+      .geo-btn {
+        background: #3498db;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        cursor: pointer;
+        margin-bottom: 15px;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+        font-weight: bold;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+      .input-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: bold;
+        color: #636e72;
+        margin-bottom: 5px;
+      }
+      .input-field {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #eee;
+        border-radius: 12px;
+        font-size: 15px;
+        outline: none;
+      }
+      .input-field:focus {
+        border-color: #e67e22;
+      }
+
+      .confirm-btn {
+        background: #27ae60;
+        color: white;
+        width: 100%;
+        padding: 15px;
+        border: none;
+        border-radius: 12px;
+        font-weight: bold;
+        font-size: 16px;
+        margin-top: 10px;
+        cursor: pointer;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0 25px 0;
+        border-top: 1px solid #eee;
+        z-index: 1000;
+      }
+      .nav-item {
+        text-align: center;
+        color: #aaa;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: bold;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .nav-item.active {
+        color: #e67e22;
+      }
+      .nav-icon {
+        font-size: 24px;
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Mening Savatcham</header>
+
+    <div id="cartItems"></div>
+
+    <div class="total-section">
+      <div id="totalPrice">
+        <span>Jami:</span>
+        <span id="sumText">0 so'm</span>
+      </div>
+      <button class="order-btn" onclick="openCheckout()">
+        Buyurtmani rasmiylashtirish
+      </button>
+    </div>
+
+    <div id="checkoutModal" class="modal-overlay">
+      <div class="checkout-card">
+        <div class="modal-title">
+          Buyurtma turi
+          <button class="close-modal" onclick="closeCheckout()">✕</button>
+        </div>
+
+        <div class="method-selection">
+          <div
+            class="method-card"
+            id="btnDelivery"
+            onclick="selectMethod('delivery')"
+          >
+            <span class="method-icon">🚖</span>
+            <div class="method-title">Yetkazib berish</div>
+          </div>
+          <div
+            class="method-card"
+            id="btnPickup"
+            onclick="selectMethod('pickup')"
+          >
+            <span class="method-icon">🏃</span>
+            <div class="method-title">O'zim olib ketaman</div>
+          </div>
+        </div>
+
+        <div id="checkoutForm" class="checkout-form">
+          <div id="map"></div>
+          <button id="geoBtn" class="geo-btn" onclick="locateUser()">
+            📍 Mening joylashuvimni aniqlash
+          </button>
+
+          <div class="input-group">
+            <label>Ismingiz</label>
+            <input
+              type="text"
+              id="cName"
+              class="input-field"
+              placeholder="Ismingizni kiriting"
+            />
+          </div>
+
+          <div class="input-group">
+            <label>Telefon raqam</label>
+            <input
+              type="tel"
+              id="cPhone"
+              class="input-field"
+              placeholder="+998 90 123 45 67"
+              value="+998 "
+            />
+          </div>
+
+          <div class="input-group">
+            <label>To'lov turi</label>
+            <select id="cPayment" class="input-field">
+              <option value="Naqd">💵 Naqd pul</option>
+              <option value="Click/Payme">💳 Karta orqali</option>
+            </select>
+          </div>
+
+          <button class="confirm-btn" onclick="sendToTelegram()">
+            Tasdiqlash va Yuborish
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <a href="index.html" class="nav-item"
+        ><span class="nav-icon">🏠</span><span>Asosiy</span></a
+      >
+      <a href="cart.html" class="nav-item active"
+        ><span class="nav-icon">🛒</span><span>Savatcha</span></a
+      >
+      <a href="profile.html" class="nav-item"
+        ><span class="nav-icon">👤</span><span>Profil</span></a
+      >
+    </nav>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+      let currentMethod = "";
+      let map, marker;
+      // CHUST MARKAZI
+      const chustCenter = [41.0086, 71.2294];
+      let selectedLat = chustCenter[0];
+      let selectedLng = chustCenter[1];
+
+      function show() {
+        let container = document.getElementById("cartItems");
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let menu = JSON.parse(localStorage.getItem("menu")) || [];
+        let total = 0;
+
+        if (cart.length === 0) {
+          container.innerHTML = `
+                <div style="text-align:center; margin-top:60px; color:#888;">
+                    <p style="font-size:60px; margin:0;">🛒</p>
+                    <p style="font-size:18px;">Savatchangiz bo'sh</p>
+                    <a href="index.html" style="display:inline-block; margin-top:10px; color:#e67e22; text-decoration:none; font-weight:bold; border: 1.5px solid #e67e22; padding: 10px 20px; border-radius: 12px;">Menyuga qaytish</a>
+                </div>`;
+          document.getElementById("sumText").innerText = "0 so'm";
+          document.querySelector(".order-btn").disabled = true;
+          document.querySelector(".order-btn").style.opacity = 0.5;
+          return;
+        }
+
+        document.querySelector(".order-btn").disabled = false;
+        document.querySelector(".order-btn").style.opacity = 1;
+
+        container.innerHTML = cart
+          .map((item, i) => {
+            total += item.price * item.qty;
+            let menuItem = menu.find((m) => m.name === item.name);
+            let imgSrc = menuItem
+              ? menuItem.image
+              : "https://via.placeholder.com/150";
+
+            return `
+                <div class="cart-item">
+                    <button class="remove-btn" onclick="removeItem(${i})">✕</button>
+                    <img src="${imgSrc}" class="cart-img">
+                    <div class="item-details">
+                        <b>${item.name}</b>
+                        <p>${(item.price * item.qty).toLocaleString()} so'm</p>
+                    </div>
+                    <div class="cart-qty-control">
+                        <button class="qty-btn" onclick="updateQty(${i}, -1)">-</button>
+                        <span class="qty-num">${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${i}, 1)">+</button>
+                    </div>
+                </div>`;
+          })
+          .join("");
+
+        document.getElementById("sumText").innerText =
+          total.toLocaleString() + " so'm";
+      }
+
+      function updateQty(index, change) {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        cart[index].qty += change;
+        if (cart[index].qty <= 0) cart.splice(index, 1);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        show();
+      }
+
+      function removeItem(index) {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        cart.splice(index, 1);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        show();
+      }
+
+      function openCheckout() {
+        document.getElementById("checkoutModal").style.display = "flex";
+        document.getElementById("checkoutForm").style.display = "none";
+        document.getElementById("btnDelivery").classList.remove("active");
+        document.getElementById("btnPickup").classList.remove("active");
+        currentMethod = "";
+      }
+
+      function closeCheckout() {
+        document.getElementById("checkoutModal").style.display = "none";
+      }
+
+      function selectMethod(method) {
+        currentMethod = method;
+        document
+          .getElementById("btnDelivery")
+          .classList.toggle("active", method === "delivery");
+        document
+          .getElementById("btnPickup")
+          .classList.toggle("active", method === "pickup");
+        document.getElementById("checkoutForm").style.display = "block";
+
+        const mapDiv = document.getElementById("map");
+        const geoBtn = document.getElementById("geoBtn");
+
+        if (method === "delivery") {
+          mapDiv.style.display = "block";
+          geoBtn.style.display = "flex";
+          setTimeout(() => {
+            initMap();
+          }, 100);
+        } else {
+          mapDiv.style.display = "none";
+          geoBtn.style.display = "none";
+        }
+      }
+
+      function initMap() {
+        if (map) {
+          map.invalidateSize();
+          return;
+        }
+
+        // Xaritani sozlash: Atributsiyani o'chirish (attributionControl: false)
+        map = L.map("map", {
+          center: chustCenter,
+          zoom: 14,
+          minZoom: 12,
+          attributionControl: false, // Yozuvni o'chiradi
+          maxBounds: [
+            [40.85, 71.1],
+            [41.15, 71.4],
+          ],
+        });
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(
+          map
+        );
+
+        marker = L.marker(chustCenter, { draggable: true }).addTo(map);
+
+        marker.on("dragend", function (e) {
+          let position = marker.getLatLng();
+          selectedLat = position.lat;
+          selectedLng = position.lng;
+        });
+
+        locateUser();
+      }
+
+      function locateUser() {
+        if (navigator.geolocation) {
+          document.getElementById("geoBtn").innerHTML = "⏳ Aniqlanmoqda...";
+          navigator.geolocation.getCurrentPosition(
+            function (position) {
+              const userLat = position.coords.latitude;
+              const userLng = position.coords.longitude;
+
+              map.setView([userLat, userLng], 16);
+              marker.setLatLng([userLat, userLng]);
+
+              selectedLat = userLat;
+              selectedLng = userLng;
+              document.getElementById("geoBtn").innerHTML =
+                "✅ Joylashuv topildi";
+            },
+            function (error) {
+              alert("Joylashuvni aniqlash imkonsiz.");
+              document.getElementById("geoBtn").innerHTML =
+                "📍 Mening joylashuvimni aniqlash";
+            }
+          );
+        }
+      }
+
+      function sendToTelegram() {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const name = document.getElementById("cName").value;
+        const phone = document.getElementById("cPhone").value;
+        const payment = document.getElementById("cPayment").value;
+
+        if (!name || !phone) {
+          alert("Ma'lumotlarni to'liq kiriting!");
+          return;
+        }
+
+        let total = 0;
+        let msg = `🚀 *YANGI BUYURTMA (FEEL FOOD)* \n\n`;
+
+        if (currentMethod === "delivery") {
+          msg += `🚖 *YETKAZIB BERISH*\n`;
+          // Google Maps linki
+          let mapLink = `https://www.google.com/maps?q=${selectedLat},${selectedLng}`;
+          msg += `📍 Lokatsiya: ${mapLink}\n`;
+        } else {
+          msg += `🏃 *O'ZIM OLIB KETAMAN*\n`;
+        }
+
+        msg += `👤 Mijoz: ${name}\n📞 Tel: ${phone}\n💳 To'lov: ${payment}\n\n`;
+        msg += `--------------------------\n`;
+
+        cart.forEach((item) => {
+          msg += `• ${item.name} (${item.qty}x) - ${(
+            item.price * item.qty
+          ).toLocaleString()} so'm\n`;
+          total += item.price * item.qty;
+        });
+
+        msg += `--------------------------\n`;
+        msg += `💰 *JAMI: ${total.toLocaleString()} so'm*`;
+
+        window.open("https://t.me/share/url?url=" + encodeURIComponent(msg));
+        closeCheckout();
+        localStorage.removeItem("cart");
+        show();
+      }
+
+      show();
+    </script>
+  </body>
+</html>

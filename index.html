@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FEEL FOOD - Bosh sahifa</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f8f9fa;
+        margin: 0;
+        padding-bottom: 120px;
+        font-family: "Segoe UI", sans-serif;
+        overflow-x: hidden;
+      }
+
+      header {
+        background: #e67e22;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: bold;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      /* BANNER */
+      .swiper {
+        width: 100%;
+        padding: 15px 0 35px 0;
+      }
+      .swiper-slide {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+      .banner-content {
+        width: 92%;
+        height: 130px;
+        padding: 15px 25px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: white;
+        position: relative;
+        border-radius: 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+      .banner-content h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 800;
+      }
+      .banner-icon {
+        position: absolute;
+        right: 15px;
+        bottom: 5px;
+        font-size: 65px;
+        opacity: 0.3;
+      }
+
+      /* MENU VA TABS */
+      .category-tabs {
+        display: flex;
+        overflow-x: auto;
+        padding: 10px 15px;
+        gap: 10px;
+        scrollbar-width: none;
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        z-index: 10;
+      }
+      .category-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .tab {
+        background: white;
+        padding: 10px 22px;
+        border-radius: 20px;
+        white-space: nowrap;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        color: #555;
+        cursor: pointer;
+        border: none;
+        font-weight: 600;
+      }
+      .tab.active {
+        background: #e67e22;
+        color: white;
+      }
+
+      .food-list {
+        padding: 0 15px;
+      }
+      .food-item {
+        background: white;
+        border-radius: 18px;
+        margin-bottom: 15px;
+        display: flex;
+        padding: 12px;
+        align-items: center;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      /* RASM UCHUN YANGI STIL */
+      .food-img-container {
+        width: 85px;
+        height: 85px;
+        margin-right: 15px;
+        flex-shrink: 0;
+      }
+      .food-img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* Rasmni chiroyli kesib joylashtiradi */
+        border-radius: 15px;
+        background: #f0f0f0;
+      }
+
+      .food-info {
+        flex: 1;
+      }
+      .food-info h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: bold;
+      }
+      .price {
+        color: #e67e22;
+        font-weight: 800;
+        margin: 4px 0;
+      }
+
+      .action-area {
+        min-width: 100px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .add-btn {
+        background: #fff1e6;
+        color: #e67e22;
+        border: 1.5px solid #e67e22;
+        padding: 7px 14px;
+        border-radius: 12px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .qty-control {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        background: #e67e22;
+        padding: 5px 8px;
+        border-radius: 12px;
+        color: white;
+      }
+      .qty-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0 25px 0;
+        border-top: 1px solid #eee;
+        z-index: 1000;
+      }
+      .nav-item {
+        text-align: center;
+        color: #aaa;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: bold;
+        flex: 1;
+      }
+      .nav-item.active {
+        color: #e67e22;
+      }
+      .nav-icon {
+        font-size: 24px;
+        display: block;
+        margin-bottom: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>FEEL FOOD</header>
+
+    <div class="swiper mySwiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <div
+            class="banner-content"
+            style="background: linear-gradient(135deg, #ff6b6b, #ff9f43)"
+          >
+            <h2>CHEGIRMA -20%</h2>
+            <p>Burgerlar uchun maxsus narx!</p>
+            <div class="banner-icon">🍔</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div
+            class="banner-content"
+            style="background: linear-gradient(135deg, #20bf6b, #0fb9b1)"
+          >
+            <h2>BEPUL YETKAZISH</h2>
+            <p>50,000 so'mdan yuqori buyurtmalarga!</p>
+            <div class="banner-icon">🚲</div>
+          </div>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+
+    <div class="category-tabs">
+      <div class="tab active" onclick="filterFood('Barchasi', this)">
+        Barchasi
+      </div>
+      <div class="tab" onclick="filterFood('Lavash', this)">Lavash</div>
+      <div class="tab" onclick="filterFood('Burger', this)">Burger</div>
+      <div class="tab" onclick="filterFood('Ichimliklar', this)">
+        Ichimliklar
+      </div>
+    </div>
+
+    <div class="food-list" id="mainMenu"></div>
+
+    <nav class="bottom-nav">
+      <a href="index.html" class="nav-item active"
+        ><span class="nav-icon">🏠</span>Asosiy</a
+      >
+      <a href="cart.html" class="nav-item"
+        ><span class="nav-icon">🛒</span>Savatcha</a
+      >
+      <a href="profile.html" class="nav-item"
+        ><span class="nav-icon">👤</span>Profil</a
+      >
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script>
+      var swiper = new Swiper(".mySwiper", {
+        slidesPerView: 1,
+        loop: true,
+        autoplay: { delay: 3500 },
+        pagination: { el: ".swiper-pagination", clickable: true },
+      });
+
+      // ASOSIY O'ZGARISH SHU YERDA: loadMenu funksiyasi yangilandi
+      function loadMenu() {
+        const menu = JSON.parse(localStorage.getItem("menu")) || [];
+        const container = document.getElementById("mainMenu");
+
+        if (menu.length === 0) {
+          container.innerHTML = `<p style="text-align:center; padding:20px; color:#888;">Menyu hozircha bo'sh.</p>`;
+          return;
+        }
+
+        container.innerHTML = menu
+          .map(
+            (item) => `
+                <div class="food-item" data-category="${item.category}">
+                    <div class="food-img-container">
+                        <img src="${
+                          item.image || "https://via.placeholder.com/150"
+                        }" alt="${item.name}">
+                    </div>
+                    <div class="food-info">
+                        <h3>${item.name}</h3>
+                        <p class="price">${item.price.toLocaleString()} so'm</p>
+                    </div>
+                    <div class="action-area">
+                        <button class="add-btn" onclick="toggleQty(this, '${
+                          item.name
+                        }', ${item.price})">+ Qo'shish</button>
+                        <div class="qty-control">
+                            <button class="qty-btn" onclick="updateQty(this, '${
+                              item.name
+                            }', ${item.price}, -1)">-</button>
+                            <span class="qty-num">1</span>
+                            <button class="qty-btn" onclick="updateQty(this, '${
+                              item.name
+                            }', ${item.price}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+      }
+
+      // Qolgan funksiyalar (toggleQty, updateQty, filterFood) o'zgarishsiz qoladi
+      function toggleQty(btn, name, price) {
+        const parent = btn.parentElement;
+        btn.style.display = "none";
+        parent.querySelector(".qty-control").style.display = "flex";
+        saveToCart(name, price, 1);
+      }
+
+      function updateQty(btn, name, price, change) {
+        const qtySpan = btn.parentElement.querySelector(".qty-num");
+        let currentQty = parseInt(qtySpan.innerText);
+        currentQty += change;
+        if (currentQty <= 0) {
+          const parent = btn.parentElement.parentElement;
+          btn.parentElement.style.display = "none";
+          parent.querySelector(".add-btn").style.display = "block";
+          qtySpan.innerText = "1";
+          removeFromCart(name);
+        } else {
+          qtySpan.innerText = currentQty;
+          saveToCart(name, price, change);
+        }
+      }
+
+      function saveToCart(name, price, change) {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let index = cart.findIndex((item) => item.name === name);
+        if (index !== -1) {
+          if (change === 1 || change === -1) cart[index].qty += change;
+          else cart[index].qty = change;
+        } else {
+          cart.push({ name: name, price: price, qty: 1 });
+        }
+        localStorage.setItem("cart", JSON.stringify(cart));
+      }
+
+      function removeFromCart(name) {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        cart = cart.filter((item) => item.name !== name);
+        localStorage.setItem("cart", JSON.stringify(cart));
+      }
+
+      function filterFood(category, element) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        element.classList.add("active");
+        document.querySelectorAll(".food-item").forEach((item) => {
+          item.style.display =
+            category === "Barchasi" || item.dataset.category === category
+              ? "flex"
+              : "none";
+        });
+      }
+
+      window.onload = loadMenu;
+    </script>
+  </body>
+</html>
